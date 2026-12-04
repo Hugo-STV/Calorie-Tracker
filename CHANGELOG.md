@@ -4,6 +4,14 @@ Every release that goes live gets a version number here, a matching restore bran
 restorable: see *Rolling back* in the README. The preview (`/preview/`, *Fuel Preview*) always runs
 the next version before it goes live.
 
+## v1.12.0 — 2026-12-04
+- **Your usual foods** in Log Food: "Your usual breakfast" (or lunch, dinner, snacks) lists the foods you've
+  logged at least twice at that meal, most frequent first with a boost for recent days, up to 6. Each shows
+  your usual amount and its calories ("1.5 × 40 g · 225 cal · logged 14×"); weighed amounts stay weighed.
+  + logs your usual amount in one tap; tapping the name opens it with that amount filled in. Fewer than 3
+  for a meal: other favourites fill in ("usually lunch"). Search shows foods you've logged first under
+  "You've logged these". Learned from what you log from now on and synced with your account.
+
 ## v1.11.0 — 2026-11-19
 - **Your day with this** on the food sheet: a live preview as you change servings, weigh it or switch
   g / oz. Headline says whether it fits ("452 cal left after this") or how far over it puts you. Bars for

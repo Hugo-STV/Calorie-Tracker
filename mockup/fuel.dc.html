@@ -632,6 +632,15 @@ a{color:#C8F25C}a:hover{color:#E2FF9A}
         <button type="button" class="{{o.cls}}" style="flex: none" onClick="{{o.pick}}">{{o.label}}</button>
       </sc-for>
     </div>
+    <sc-if value="{{hasYours}}" hint-placeholder-val="{{ false }}">
+      <div class="muted small" style="margin: 4px 0 2px; font-weight: 600; color: #C8F25C">You've logged these</div>
+      <sc-for list="{{yourResults}}" as="u" hint-placeholder-count="0">
+      <div class="fitem">
+        <button type="button" class="fname" onClick="{{u.open}}"><span style="display: block; font-size: 15px; font-weight: 600">{{u.name}}</span><span style="font-size: 13px; color: #C8F25C">{{u.usualTxt}}</span><span class="muted" style="font-size: 12px"> · {{u.countTxt}}</span></button>
+        <button type="button" class="plus" aria-label="Add your usual {{u.name}}" onClick="{{u.quick}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      </div>
+      </sc-for>
+    </sc-if>
     <div class="muted small" style="margin: 4px 0 10px">{{resultCount}}</div>
     <sc-for list="{{results}}" as="f" hint-placeholder-count="5">
       <div class="fitem">
@@ -647,6 +656,16 @@ a{color:#C8F25C}a:hover{color:#E2FF9A}
       <button type="button" class="tile" onClick="{{goMealScan}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"></path><circle cx="12" cy="12" r="3.5"></circle></svg>Meal scan</button>
       <button type="button" class="tile" onClick="{{openQuick}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg>Quick add</button>
     </div>
+    <sc-if value="{{hasUsuals}}" hint-placeholder-val="{{ false }}">
+      <h2 class="h2" style="font-size: 20px; margin: 22px 0 2px">{{usualHead}}</h2>
+      <p class="muted" style="font-size: 13px; margin: 0 0 8px">{{usualSub}}</p>
+      <sc-for list="{{usuals}}" as="u" hint-placeholder-count="0">
+      <div class="fitem">
+        <button type="button" class="fname" onClick="{{u.open}}"><span style="display: block; font-size: 15px; font-weight: 600">{{u.name}}</span><span style="font-size: 13px; color: #C8F25C">{{u.usualTxt}}</span><span class="muted" style="font-size: 12px"> · {{u.countTxt}}</span></button>
+        <button type="button" class="plus" aria-label="Add your usual {{u.name}}" onClick="{{u.quick}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      </div>
+      </sc-for>
+    </sc-if>
     <div class="row" style="margin: 22px 0 10px">
       <h2 class="h2" style="font-size: 20px">History</h2>
       <button type="button" class="chip" onClick="{{toggleSort}}" style="display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>{{sortLabel}}</button>
@@ -2285,17 +2304,40 @@ class Component extends DCLogic {
     const S = this.state, prev = (S.days || {})[key] || { ex: 0, water: 0 };
     this.setState({ dayLogs: { ...(S.dayLogs || {}), [key]: log }, days: { ...(S.days || {}), [key]: Object.assign({}, prev, this.sumLog(log), { edited: Date.now() }) } });
   }
-  logFood(food, servings, meal) {
+  // what you usually eat: per food, how often, at which meals, and the amounts you use (most used = your usual)
+  noteFood(food, servings, m, amt) {
+    const S = this.state, st = { ...(S.foodStats || {}) }, id = food.id || food.name, a = amt || {};
+    const key = a.g ? 'g' + Math.round(a.g) : 'u' + (a.u || 0) + 'x' + servings;
+    const o = st[id] ? { ...st[id], meals: { ...st[id].meals }, amts: { ...st[id].amts } } : { name: food.name, n: 0, meals: {}, amts: {} };
+    o.name = food.name; o.n++; o.last = Date.now(); o.meals[m] = (o.meals[m] || 0) + 1;
+    const prev = o.amts[key];
+    o.amts[key] = { food, s: servings, u: a.u || 0, g: a.g ? Math.round(a.g) : null, n: (prev ? prev.n : 0) + 1, last: Date.now() };
+    const ks = Object.keys(o.amts).sort((x, y) => o.amts[y].n - o.amts[x].n || o.amts[y].last - o.amts[x].last); ks.slice(3).forEach((k) => delete o.amts[k]);
+    st[id] = o;
+    const ids = Object.keys(st); if (ids.length > 80) ids.sort((x, y) => st[x].last - st[y].last).slice(0, ids.length - 80).forEach((k) => delete st[k]);
+    return st;
+  }
+  usualOf(o) { const a = Object.values(o.amts || {}).sort((x, y) => y.n - x.n || y.last - x.last)[0]; return a || null; }
+  usualStats(S) {
+    if (S.foodStats && Object.keys(S.foodStats).length) return S.foodStats;
+    if (!S.demo) return {};
+    // sample data: a few weeks of someone's usual foods
+    const now = Date.now(), d = 864e5, f = (id) => this.foods.find((x) => x.id === id), mk = (id, n, meals, s, ago) => [id, { name: f(id).name, n, last: now - ago * d, meals, amts: { k: { food: this.concrete(f(id), 0), s, u: 0, g: null, n, last: now - ago * d } } }];
+    return Object.fromEntries([mk('g10', 14, { breakfast: 14 }, 1.5, 0.5), mk('g11', 18, { breakfast: 9, snacks: 9 }, 1, 0.5), mk('g4', 11, { breakfast: 8, snacks: 3 }, 1, 1), mk('g1', 7, { breakfast: 7 }, 0.5, 2),
+      mk('g5', 16, { lunch: 9, dinner: 7 }, 1.5, 1), mk('g9', 12, { lunch: 6, dinner: 6 }, 1, 1), mk('g15', 9, { dinner: 9 }, 1, 2), mk('g6', 10, { snacks: 8, breakfast: 2 }, 1, 0.5), mk('g7', 6, { snacks: 6 }, 1, 3), mk('g12', 4, { dinner: 4 }, 1.5, 5)]);
+  }
+  logFood(food, servings, meal, amt) {
     const S = this.state;
     const m = meal || S.addMeal;
+    const foodStats = this.noteFood(food, servings, m, amt);
     const vd = S.viewDay && S.viewDay !== new Date().toDateString() ? S.viewDay : null;
     if (vd && (S.dayLogs || {})[vd]) {
-      const L = S.dayLogs[vd]; this.setDayLog(vd, { ...L, [m]: (L[m] || []).concat([this.newEntry(food, servings)]) });
+      const L = S.dayLogs[vd]; this.setState({ foodStats }); this.setDayLog(vd, { ...L, [m]: (L[m] || []).concat([this.newEntry(food, servings)]) });
       this.flash('Added ' + food.name + ' to ' + m + ', ' + new Date(vd).toLocaleDateString('en-US', { weekday: 'long' })); return;
     }
     const log = { ...S.log, [m]: S.log[m].concat([this.newEntry(food, servings)]) };
     const history = [food.id].concat(S.history.filter((x) => x !== food.id)).slice(0, 12);
-    this.setState({ log, history });
+    this.setState({ log, history, foodStats });
     this.flash('Added ' + food.name + ' to ' + m);
   }
   openLog(meal) { this.setState({ view: 'log', fab: false, logTab: 'all', query: '', mealMenu: false, addMeal: meal || this.state.addMeal }); }
@@ -3304,7 +3346,24 @@ class Component extends DCLogic {
     const qa = q ? this.queryAlts(q) : [];
     const resCur = q ? all.map((f) => [f.code.includes(q) && q.length > 5 ? 999 : this.rankName(f.name.toLowerCase(), qa), f]).filter((x) => x[0] != null && (S.region === 'ALL' || x[1].region === S.region || (S.region === 'MINE' && x[1].region === 'MINE'))).map((x) => [x[0] + 25, x[1]]) : [];
     const resDb = q && S.region !== 'MINE' && q.length >= 2 ? this.searchDb(q, S.region, 60) : [];
-    const res = resCur.concat(resDb.map((f, i) => [this.rankName(f.name.toLowerCase(), qa) + (f.region !== 'INTL' ? 15 : 0), f])).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+    let res = resCur.concat(resDb.map((f, i) => [this.rankName(f.name.toLowerCase(), qa) + (f.region !== 'INTL' ? 15 : 0), f])).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+    // foods you've logged before come first when they match what you type, with your usual amount
+    const yours = q ? Object.entries(this.usualStats(S)).map(([id, o]) => [this.rankName(o.name.toLowerCase(), qa), id, o]).filter((x) => x[0] != null)
+      .sort((a, b) => b[2].n - a[2].n || b[0] - a[0]).slice(0, 5).map((x) => x[1]) : [];
+    if (yours.length) res = res.filter((f) => !yours.includes(f.id));
+    const stats = this.usualStats(S), mealWord = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snacks: 'snacks' }[meal] || meal;
+    const uRow = (id, o) => { const a = this.usualOf(o); if (!a) return null; const base = this.findFood(id) || a.food, kc = Math.round(a.food.kcal * a.s);
+      const amtTxt = a.g ? a.food.serving.replace(' (weighed)', '') : (a.s === 1 ? '' : a.s + ' × ') + a.food.serving;
+      const top = Object.keys(o.meals || {}).sort((x, y) => o.meals[y] - o.meals[x])[0];
+      return { id, name: o.name, amtTxt, kcal: kc, times: o.n, usualTxt: amtTxt + ' · ' + kc + ' cal', countTxt: 'logged ' + o.n + '×' + (top && top !== meal ? ' · usually ' + (mealNames[top] || top).toLowerCase() : ''),
+        quick: () => this.logFood(a.food, a.s, null, { u: a.u, g: a.g }),
+        open: () => this.setState({ sel: base, servings: a.g ? 1 : a.s, selUnit: a.g ? 0 : a.u, selG: a.g ? String(a.g) : '', selGU: 'g', sheet: 'food' }) }; };
+    const recentBoost = (o) => { const days = (Date.now() - (o.last || 0)) / 864e5; return days < 2 ? 2 : days < 7 ? 1 : 0; };
+    const usuals = Object.entries(stats).filter(([, o]) => o.n >= 2)
+      .map(([id, o]) => [((o.meals || {})[meal] || 0) * 3 + o.n + recentBoost(o), id, o, !!(o.meals || {})[meal]]).sort((a, b) => b[0] - a[0])
+      // this meal's usuals first; other favourites only fill in while you have fewer than 3 for this meal
+      .reduce((acc, x, i, arr) => (i ? acc : ((m) => m.concat(arr.filter((y) => !y[3]).slice(0, Math.max(0, 3 - m.length))))(arr.filter((y) => y[3]))), [])
+      .slice(0, 6).map((x) => uRow(x[1], x[2])).filter(Boolean);
     let hist = S.history.map((id) => this.findFood(id)).filter(Boolean);
     if (S.sortAZ) hist = hist.slice().sort((a, b) => a.name.localeCompare(b.name));
     const suggestions = this.suggestIds.filter((id) => !S.history.includes(id)).map((id) => all.find((f) => f.id === id));
@@ -3477,6 +3536,8 @@ class Component extends DCLogic {
       showSearch: !!q, showAll: !q && S.logTab === 'all', showMeals: !q && S.logTab === 'meals', showRecipes: !q && S.logTab === 'recipes', showFoods: !q && S.logTab === 'foods',
       resultCount: (resDb.length >= 60 ? 'Top 60' : res.length) + (res.length === 1 ? ' result' : ' results') + ' · ' + (this.db ? this.db.foods.length.toLocaleString('en-US') + ' foods in the database' : S.dbFail ? 'food database failed to load' : 'loading food database…'),
       results: res.map(wrap), history: hist.map(wrap), noHistory: !hist.length, suggestions: suggestions.map(wrap),
+      usuals, hasUsuals: usuals.length > 0, usualHead: 'Your usual ' + mealWord, usualSub: 'From what you log most. + adds your usual amount to ' + mealWord + '.',
+      yourResults: q ? yours.map((id) => uRow(id, stats[id])).filter(Boolean) : [], hasYours: !!q && yours.length > 0,
       sortLabel: S.sortAZ ? 'A–Z' : 'Most recent', toggleSort: () => this.setState({ sortAZ: !S.sortAZ }),
       goScanFromLog: () => this.setState({ view: 'scan', prevView: 'log', scanMissing: false }),
       goMealScan: () => this.setState({ view: 'mealscan', prevView: 'log', msStep: 'camera', msCode: '' }),
@@ -3534,7 +3595,7 @@ class Component extends DCLogic {
         else tip = 'Up to ' + amt(lim[0][1]) + ' fits your calories.';
         return { rows, head, headColor: after >= 0 ? '#C8F25C' : '#FFA866', tip };
       })(),
-      addFood: () => { const w = wActive && this.weighed(S.sel, gIn); const f = w || this.concrete(S.sel, S.selUnit || 0), n = w ? 1 : S.servings; this.setState({ sheet: null, sel: null, selG: '' }); this.logFood(f, n); },
+      addFood: () => { const w = wActive && this.weighed(S.sel, gIn); const f = w || this.concrete(S.sel, S.selUnit || 0), n = w ? 1 : S.servings; this.setState({ sheet: null, sel: null, selG: '' }); this.logFood(f, n, null, { u: S.selUnit || 0, g: w ? gIn : null }); },
       formTitle: fm ? fm.title : '', formSub: fm ? fm.sub : '', formFields: fm ? fm.fields : [], formCta: fm ? fm.cta : '',
       formDisabled: fm ? !fm.ok : true, formSave: fm ? fm.save : () => {},
       isWater: S.sheet === 'water',

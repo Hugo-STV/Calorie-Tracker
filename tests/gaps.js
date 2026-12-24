@@ -1,4 +1,4 @@
-// Today: what to eat to hit your goals (dishes + quick protein), and water pace with reminders when you're behind.
+// Plan: what to eat to hit your goals (dishes + quick protein), and water pace with reminders when you're behind.
 const { chromium } = require('playwright');
 const fails = []; const expect = (ok, what) => { if (!ok) { fails.push(what); console.log('FAIL:', what); } else console.log('ok:', what); };
 const SHOTS = process.env.SHOTS || 'test-shots'; require('fs').mkdirSync(SHOTS, { recursive: true });
@@ -19,8 +19,11 @@ const SHOTS = process.env.SHOTS || 'test-shots'; require('fs').mkdirSync(SHOTS, 
   const avgP = g.gap.dishes.reduce((a, d) => a + d.p * 4 / d.kcal, 0) / 3;
   expect(avgP >= 0.3, 'dishes lean high-protein when protein is behind (avg ' + Math.round(avgP * 100) + '% of calories from protein)');
   expect(g.gap.hasQuick && g.gap.quick.length >= 2 && g.gap.quick.every((q) => /g protein/.test(q.txt)), 'quick protein foods to close the gap (' + g.gap.quick.map((q) => q.name).join(', ') + ')');
-  await page.evaluate(() => document.querySelectorAll('.card')[2] && window.scrollTo(0, 0));
-  await page.locator('#nm').evaluate((el) => el.scrollTo(0, 380)).catch(() => {});
+  const onToday = await page.evaluate(() => document.body.innerText + (document.querySelector('[aria-label*="Add a glass of water"]') ? 'GLASSBTN' : ''));
+  expect(!onToday.includes('left today.') && !/ideally be at/.test(onToday) && !onToday.includes('GLASSBTN'), 'Today has no suggestions card and no water pace card');
+  await page.evaluate(() => DC.comp.setState({ tab: 'plan' })); await page.waitForTimeout(200);
+  const onPlan = await page.evaluate(() => document.body.innerText);
+  expect(onPlan.indexOf('left today.') > -1 && onPlan.indexOf('left today.') < onPlan.indexOf('Picked for you'), 'suggestions sit at the top of Plan');
   await page.evaluate(() => Promise.all([...document.querySelectorAll('img[src*="photos/"]')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
   await page.screenshot({ path: SHOTS + '/gaps-lunch.png' });
   // + on a quick food logs it to lunch
@@ -48,7 +51,7 @@ const SHOTS = process.env.SHOTS || 'test-shots'; require('fs').mkdirSync(SHOTS, 
   const fin = +d.g.planSum.match(/finish at ([\d,]+) of ([\d,]+)/)[1].replace(',', ''), goal = +d.g.planSum.match(/of ([\d,]+) cal/)[1].replace(',', '');
   expect(d.g.hasPlan && d.g.dayPlan.map((x) => x.title).join() === 'Lunch,Snack,Dinner' && Math.abs(fin - goal) / goal < 0.08, 'plan from your usual foods for lunch, snack, dinner lands within 8% of the goal (' + fin + ' of ' + goal + ')');
   expect(d.g.dayPlan[0].items.some((i) => /Chicken breast/.test(i.name)) && d.g.dishes.length === 2, 'lunch uses your usual chicken; 2 new dish ideas below');
-  await page.locator('#nm').evaluate((el) => el.scrollTo(0, 380)).catch(() => {});
+  await page.evaluate(() => DC.comp.setState({ view: 'tabs', tab: 'plan' })); await page.waitForTimeout(200);
   await page.screenshot({ path: SHOTS + '/gaps-plan.png' });
   // log a 400 cal workout: more room, the plan grows
   await page.evaluate(() => DC.comp.setState({ exercise: 400, exLog: [{ id: 'x1', name: 'Run', kcal: 400, min: 40, at: new Date() }] })); await page.waitForTimeout(150);
@@ -67,9 +70,7 @@ const SHOTS = process.env.SHOTS || 'test-shots'; require('fs').mkdirSync(SHOTS, 
   // 7 am–9 pm water day: at 1 pm, 6/14 of 2.5 L ≈ 1.05 L
   expect(w.wn.tone === 'behind' && /By now you'd ideally be at 1\.05 L\. Have 2 glasses \(500 ml\) now to catch up\./.test(w.wn.line), '1 pm with 0.5 L: behind, says aim 1.05 L, have 2 glasses');
   expect(/^Next reminder 3 pm$/.test(w.wn.nextTxt), 'next reminder 3 pm (' + w.wn.nextTxt + ')');
-  await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Add a glass of water/.test(x.getAttribute('aria-label') || '')).scrollIntoView({ block: 'center' }));
-  await page.screenshot({ path: SHOTS + '/water-behind.png' });
-  await page.getByRole('button', { name: /Add a glass of water/ }).click(); await page.getByRole('button', { name: /Add a glass of water/ }).click(); await page.waitForTimeout(150);
+  await page.evaluate(() => DC.comp.setState({ water: 1000 })); await page.waitForTimeout(150);
   w = await page.evaluate(() => DC.comp.renderVals().wn);
   expect(w.tone === 'ok' && /^On pace/.test(w.line), 'two glasses later: on pace (' + w.line + ')');
   // the reminder plan

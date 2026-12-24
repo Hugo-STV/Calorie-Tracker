@@ -107,7 +107,7 @@
   // ---- persistence helpers ---------------------------------------------------------------
   const TRANSIENT = ['view', 'sheet', 'fab', 'toast', 'scanning', 'scanMissing', 'scanErr', 'query', 'sel', 'prod', 'form', 'exMenu', 'mealMenu', 'builder', 'rbuild', 'wPend', 'wIn', 'code',
     'prevView', 'prodPrev', 'targetPrev', 'waterPrev', 'wPrev', 'exPrev', 'builderBack', 'recipeBack', 'planView', 'browseCat', 'recipeId', 'nutriOpen', 'exSel', 'multi', 'multiSel', 'exQ', 'rtSel',
-    'dbReady', 'dbFail', 'pw', 'demo', 'acctErr', 'acctBusy', 'acctInfo', 'offRes', 'offBusy', 'offErr', 'offQ', 'syncStatus', 'digOff', 'weekOff', 'servings', 'selUnit', 'peakOpen', 'peakPrev', 'peakBusy', 'peakErr', 'viewDay', 'mealOpen', 'msStep', 'msBusyText', 'msCamErr', 'pickSlot', 'portion', 'recipeQ', 'fuelWhen'];
+    'dbReady', 'dbFail', 'pw', 'demo', 'acctErr', 'acctBusy', 'acctInfo', 'offRes', 'offBusy', 'offErr', 'offQ', 'syncStatus', 'digOff', 'weekOff', 'servings', 'selUnit', 'peakOpen', 'peakPrev', 'peakBusy', 'peakErr', 'viewDay', 'mealOpen', 'msStep', 'msBusyText', 'msCamErr', 'pickSlot', 'portion', 'recipeQ', 'fuelWhen', 'askNotify'];
   const persistable = (S) => { const o = {}; for (const k in S) if (!TRANSIENT.includes(k)) o[k] = S[k]; return o; };
   const revive = (o) => {
     if (o.weights) o.weights = o.weights.map((w) => Object.assign({}, w, { at: new Date(w.at) }));
@@ -181,6 +181,7 @@
       if (patch && ('view' in patch || 'msStep' in patch || 'msMode' in patch)) requestAnimationFrame(() => this.mealCamSync());
       // Peak settings changed: past days' exercise follows
       if (patch && ('peakRaw' in patch || 'peakPct' in patch || 'peakSkip' in patch || 'peakOn' in patch)) this.peakDays();
+      if (patch && ['water', 'waterGoal', 'waterRemind', 'waterEvery', 'wakeH', 'bedH', 'units', 'logDay', 'askNotify'].some((k) => k in patch)) this.waterSoon();
       this.saveSoon();
     }
     // Put Peak calories on the right past days, even when Fuel wasn't opened that day.
@@ -248,8 +249,42 @@
       return '';
     }
 
+    // Water reminders. In the Android app the phone schedules them (Capacitor Local Notifications), so they come
+    // even when Fuel is closed; every water log or setting change reschedules today's and tomorrow's.
+    // In a browser there's no reliable way to notify a closed page, so they only show while Fuel is open.
+    waterSoon() { clearTimeout(this._waterT); this._waterT = setTimeout(() => this.waterSchedule(), 600); }
+    async waterSchedule() {
+      const S = this.state, LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      const now = new Date();
+      const list = S.mode === 'app' ? [0, 1, 2, 3].reduce((a, d) => a.concat(this.waterPlan(S, new Date(now.getTime() + d * 864e5), now)), []) : []; // today + the next 3 days, in case Fuel isn't opened
+      const ask = !!S.askNotify; if (ask) this.state.askNotify = false;
+      try {
+        if (LN) {
+          if (list.length) { const perm = await LN.checkPermissions(); if (perm.display !== 'granted') { const r = await LN.requestPermissions(); if (r.display !== 'granted') return; } }
+          const pend = await LN.getPending(); const old = (pend.notifications || []).filter((n) => n.id >= 9100 && n.id < 9200);
+          if (old.length) await LN.cancel({ notifications: old.map((n) => ({ id: n.id })) });
+          if (list.length) await LN.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true }, smallIcon: 'ic_stat_fuel', extra: { open: 'water' } })) });
+          if (!this._lnTap) { this._lnTap = true; LN.addListener('localNotificationActionPerformed', (a) => { if (a.notification && a.notification.extra && a.notification.extra.open === 'water') this.setState({ view: 'water', waterPrev: 'tabs', wPend: [] }); }); }
+          return;
+        }
+      } catch (e) { console.warn('[Fuel] water reminders', e); }
+      // browser: one timer for the next of today's, shown in the app (and as a notification if allowed)
+      clearTimeout(this._waterNext);
+      if (ask && list.length && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+      const next = list.find((n) => n.at.toDateString() === now.toDateString());
+      if (!next) return;
+      this._waterNext = setTimeout(() => {
+        const fresh = this.waterPlan(this.state, new Date(next.at.getTime() - 1000), new Date(next.at.getTime() - 1000)).find((n) => n.id === next.id);
+        if (fresh) {
+          this.flash(fresh.title + ': ' + fresh.body);
+          if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then((r) => r.showNotification(fresh.title, { body: fresh.body, icon: 'icons/icon-192.png', tag: 'fuel-water' })).catch(() => {});
+        }
+        this.waterSchedule();
+      }, Math.max(1000, next.at - now));
+    }
     componentDidMount() {
       super.componentDidMount();
+      this.waterSoon();
       document.addEventListener('visibilitychange', () => { this.mealCamSync(); if (!document.hidden) { this.rollover(); this.forceUpdate(); this.pull(); this.peakPull(); } else this.saveNow(); });
       window.addEventListener('online', () => this.pushSoon(0));
       setInterval(() => { const d = this.state.logDay; this.rollover(); if (d !== this.state.logDay) this.forceUpdate(); }, 60000);

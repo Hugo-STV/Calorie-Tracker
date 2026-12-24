@@ -309,8 +309,49 @@ input,textarea,button{font-size:16px}
         </div>
       </sc-for>
     </div>
-    <sc-if value="{{hasWater}}" hint-placeholder-val="{{ false }}">
-      <button type="button" class="card row" onClick="{{openWater}}" style="width: 100%; margin-top: 12px; padding: 12px 16px; color: #F2F4F7; font: inherit; cursor: pointer"><span style="font-weight: 600; font-size: 14px">Water</span><span class="muted" style="font-size: 14px">{{wa.todayLine}}</span></button>
+    <sc-if value="{{gap.show}}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="margin-top: 12px">
+        <div style="font-weight: 700; font-size: 16px">{{gap.head}}</div>
+        <sc-if value="{{gap.hasExNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; margin-top: 3px; color: #C8F25C">{{gap.exNote}}</div></sc-if>
+        <div class="muted" style="font-size: 13px; margin-top: 3px; line-height: 1.4">{{gap.sub}}</div>
+        <sc-for list="{{gap.dayPlan}}" as="dp" hint-placeholder-count="0">
+          <div style="margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #14171B; border: 1px solid #2A2F37">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="flex: 1; min-width: 0"><span style="font-weight: 700">{{dp.title}}</span> <span class="muted" style="font-size: 13px">· {{dp.tot}}</span></span>
+              <button type="button" onClick="{{dp.add}}" aria-label="{{dp.aria}}" style="min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1.5px solid #C8F25C; background: none; color: #C8F25C; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Add</button>
+            </div>
+            <sc-for list="{{dp.items}}" as="it" hint-placeholder-count="2"><div style="font-size: 13px; margin-top: 4px; display: flex; flex-wrap: wrap; column-gap: 6px"><span>{{it.name}}</span><span style="color: #C8F25C">{{it.amt}}</span></div></sc-for>
+          </div>
+        </sc-for>
+        <sc-if value="{{gap.hasPlan}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; margin-top: 8px; font-weight: 600">{{gap.planSum}}</div></sc-if>
+        <sc-if value="{{gap.hasNewHead}}" hint-placeholder-val="{{ false }}"><div class="muted" style="font-size: 13px; margin-top: 14px">{{gap.newHead}}</div></sc-if>
+        <sc-for list="{{gap.dishes}}" as="r" hint-placeholder-count="0">
+          <button type="button" onClick="{{r.open}}" style="display: flex; gap: 12px; align-items: center; width: 100%; margin-top: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">
+            <span style="position: relative; width: 56px; height: 56px; border-radius: 12px; background: {{r.bg}}; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center"><sc-if value="{{r.noPhoto}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></sc-if><sc-if value="{{r.hasPhoto}}" hint-placeholder-val="{{ true }}"><img src="{{r.photo}}" alt="" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></span>
+            <span style="min-width: 0"><span style="display: block; font-size: 15px; font-weight: 600">{{r.title}}</span><span style="font-size: 13px; color: #C8F25C">{{r.fit}}</span></span>
+          </button>
+        </sc-for>
+        <sc-if value="{{gap.hasQuickHead}}" hint-placeholder-val="{{ false }}"><div class="muted" style="font-size: 13px; margin-top: 14px">{{gap.quickHead}}</div></sc-if>
+        <sc-for list="{{gap.quick}}" as="q" hint-placeholder-count="0">
+          <div style="display: flex; gap: 10px; align-items: center; margin-top: 8px">
+            <span style="flex: 1; min-width: 0"><span style="display: flex; flex-wrap: wrap; column-gap: 6px; font-size: 14px; font-weight: 600"><span>{{q.name}}</span><span class="muted" style="font-weight: 400">{{q.amt}}</span></span><span style="font-size: 13px; color: #FFA866">{{q.txt}}</span></span>
+            <button type="button" class="plus" style="width: 44px; height: 44px" aria-label="{{q.aria}}" onClick="{{q.add}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{wn.show}}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="margin-top: 12px; padding: 14px 16px">
+        <div class="row" style="gap: 10px">
+          <button type="button" onClick="{{openWater}}" style="flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">
+            <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 600; font-size: 14px">Water</span><span class="muted" style="font-size: 14px">{{wa.todayLine}}</span></span>
+            <span style="position: relative; display: block; height: 8px; margin-top: 8px; border-radius: 99px; background: #262B33; overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{wa.pct}}%; background: #7CC0FF; border-radius: 99px"></span><span style="position: absolute; top: 0; bottom: 0; left: {{wn.aimPct}}%; width: 2px; margin-left: -1px; background: #F2F4F7"></span></span>
+            <span style="display: block; margin-top: 7px; font-size: 13px; line-height: 1.4; color: {{wn.color}}">{{wn.line}}</span>
+            <span class="muted" style="display: block; font-size: 12px; margin-top: 2px">{{wn.nextTxt}}</span>
+          </button>
+          <button type="button" class="plus" style="width: 48px; height: 48px; flex: none" aria-label="{{wn.glassAria}}" onClick="{{wn.addGlass}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="#7CC0FF" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"></path></svg></button>
+        </div>
+      </div>
     </sc-if>
     <div class="row" style="margin: 22px 0 10px"><h2 class="h2" style="font-size: 20px">Meals</h2><span class="muted small">{{loggedCount}}</span></div>
     <sc-for list="{{meals}}" as="meal" hint-placeholder-count="4">
@@ -573,6 +614,20 @@ input,textarea,button{font-size:16px}
       <button type="button" class="lt" onClick="{{openMacros}}">Calories and macros<span class="muted" style="margin-left: auto">{{macroShort}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7480" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="m9 6 6 6-6 6"></path></svg></button>
       <sc-if value="{{hasOverride}}" hint-placeholder-val="{{ false }}"><button type="button" class="lt" onClick="{{clearOverride}}">Use recommended targets<span class="muted" style="margin-left: auto">{{plan.recStr}} kcal</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7480" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="m9 6 6 6-6 6"></path></svg></button></sc-if>
       <button type="button" class="lt" style="border: 0" onClick="{{cycleWater}}">Daily water goal<span class="muted" style="margin-left: auto">{{waterGoalStr}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7480" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="m9 6 6 6-6 6"></path></svg></button>
+      <button type="button" class="lt" style="border: 0" role="switch" aria-checked="{{wr.on}}" onClick="{{wr.toggle}}"><span>Water reminders<span class="muted" style="display: block; font-size: 12px">Only when you're behind where you'd ideally be by then</span></span><span style="margin-left: auto; width: 46px; height: 28px; border-radius: 99px; background: {{wr.bg}}; position: relative; flex: none"><span style="position: absolute; top: 4px; left: {{wr.left}}px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+      <sc-if value="{{wr.on}}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="lt" style="border: 0" onClick="{{wr.cycleEvery}}">Check every<span class="muted" style="margin-left: auto">{{wr.everyTxt}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7480" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="m9 6 6 6-6 6"></path></svg></button>
+        <button type="button" class="lt" style="border: 0" onClick="{{wr.cycleWake}}">I usually wake up<span class="muted" style="margin-left: auto">{{wr.wakeTxt}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7480" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="m9 6 6 6-6 6"></path></svg></button>
+        <button type="button" class="lt" style="border: 0" onClick="{{wr.cycleBed}}">I usually go to bed<span class="muted" style="margin-left: auto">{{wr.bedTxt}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7480" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="m9 6 6 6-6 6"></path></svg></button>
+        <div style="padding: 10px 14px 14px">
+          <div class="muted" style="font-size: 12px; margin-bottom: 6px">{{wr.planTxt}}</div>
+          <div style="border-radius: 14px; background: #262B33; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start">
+            <img src="icons/icon-192.png" alt="" width="22" height="22" style="border-radius: 6px; flex: none; margin-top: 1px">
+            <span style="min-width: 0; font-size: 13px; line-height: 1.35"><b>{{wr.sampleTitle}}</b> <span class="muted">· Fuel · {{wr.sampleTime}}</span><br>{{wr.sampleBody}}</span>
+          </div>
+          <div class="muted" style="font-size: 12px; margin-top: 8px; line-height: 1.4">{{wr.where}}</div>
+        </div>
+      </sc-if>
     </div>
 
     <div class="lbl">Tracking</div>
@@ -1323,6 +1378,7 @@ input,textarea,button{font-size:16px}
   <div style="margin-top: 14px">
     <div class="bar" style="height: 10px; position: relative"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{wa.pendPct}}%; background: #2F5A8C; border-radius: 99px"></div><div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{wa.pct}}%; background: #7CC0FF; border-radius: 99px"></div></div>
     <div class="muted small" style="text-align: center; margin-top: 8px">{{wa.todayLine}} so far today</div>
+    <div class="small" style="text-align: center; margin-top: 4px; color: {{wn.color}}">{{wn.line}}</div>
   </div>
   <div style="flex: 1"></div>
   <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: end">
@@ -2430,6 +2486,20 @@ class Component extends DCLogic {
       hasOverride: !!S.override, clearOverride: () => { this.setState({ override: null }); this.flash('Back to recommended targets'); },
       waterGoalStr: imp ? Math.round(S.waterGoal / 29.57) + ' fl oz' : (S.waterGoal / 1000) + ' L',
       cycleWater: () => this.setState({ waterGoal: S.waterGoal >= 3500 ? 2000 : S.waterGoal + 500 }),
+      wr: (() => {
+        const on = S.waterRemind !== false, D = this.waterDay(S), every = S.waterEvery || 2;
+        const plan = this.waterPlan({ ...S, water: 0, waterRemind: true }, new Date(Date.now() + 864e5), new Date());
+        const sample = this.waterPlan({ ...S, waterRemind: true, water: Math.round(this.waterAim(S, new Date(new Date().setHours(Math.floor(D.wake + every * 2), 0, 0, 0))) * 0.4 / 50) * 50 }, new Date(new Date().setHours(Math.floor(D.wake + every * 2) - 0, 0, 0, 0) - 60000), new Date(new Date().setHours(Math.floor(D.wake + every * 2) - 0, 0, 0, 0) - 60000))[0];
+        const native = typeof window !== 'undefined' && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+        return { on, bg: on ? '#C8F25C' : '#3A414C', left: on ? 22 : 4,
+          toggle: () => this.setState({ waterRemind: !on, askNotify: !on }),
+          everyTxt: every === 1.5 ? '1½ hours' : every + ' hours', cycleEvery: () => this.setState({ waterEvery: every === 1.5 ? 2 : every === 2 ? 3 : 1.5 }),
+          wakeTxt: this.clockTxt(D.wake), cycleWake: () => this.setState({ wakeH: D.wake >= 10 ? 5 : D.wake + 0.5 }),
+          bedTxt: this.clockTxt(D.bed), cycleBed: () => this.setState({ bedH: D.bed >= 24 ? 20 : D.bed + 0.5 }),
+          planTxt: 'Checks at ' + plan.map((x) => this.clockTxt(x.at.getHours() + x.at.getMinutes() / 60)).join(', ') + '. Your goal is spread from ' + this.clockTxt(D.wake) + ' to ' + this.clockTxt(D.end) + ', an hour before bed.',
+          sampleTitle: sample ? sample.title : 'Time for water', sampleTime: sample ? this.clockTxt(sample.at.getHours() + sample.at.getMinutes() / 60) : '', sampleBody: sample ? sample.body : '',
+          where: native ? 'Reminders come from your phone, even when Fuel is closed. Log water and the next ones adjust.' : 'In the Android app, reminders come even when Fuel is closed. In a browser they only show while Fuel is open.' };
+      })(),
       toggleUnits: () => this.setState({ units: imp ? 'metric' : 'imperial' }),
       cycleCountry: () => this.setState({ country: order[(order.indexOf(S.country) + 1) % order.length] }),
       swBg: S.reminders ? '#C8F25C' : '#3A414C', swLeft: S.reminders ? 22 : 4,
@@ -2939,6 +3009,155 @@ class Component extends DCLogic {
     const tot = entries.reduce((a, e) => a + e.kcal, 0);
     this.setState({ exLog: entries.concat(S.exLog), exercise: S.exercise + tot, exCount: S.exCount + entries.length });
     this.flash(entries.length === 1 ? 'Logged ' + entries[0].name + ': −' + entries[0].kcal + ' kcal' : 'Logged ' + entries.length + ' exercises: −' + tot + ' kcal');
+  }
+  // ---- water pace: how much you'd realistically have had by now, spread evenly over your day ----
+  // Your water day runs from wake-up to an hour before bed (so you're not up all night). Defaults 7 am to 10 pm.
+  waterDay(S) { const wake = S.wakeH != null ? S.wakeH : 7, bed = S.bedH != null ? S.bedH : 22; return { wake, bed, end: Math.max(wake + 4, bed - 1) }; }
+  waterAim(S, at) {
+    const D = this.waterDay(S), h = at.getHours() + at.getMinutes() / 60, f = Math.max(0, Math.min(1, (h - D.wake) / (D.end - D.wake)));
+    return Math.round(S.waterGoal * f / 50) * 50;
+  }
+  clockTxt(h) { const H = Math.floor(h), M = Math.round((h - H) * 60), ap = H >= 12 && H < 24 ? 'pm' : 'am', h12 = ((H + 11) % 12) + 1; return h12 + (M ? ':' + String(M).padStart(2, '0') : '') + ' ' + ap; }
+  // the reminder times for a day, and what each one says. Today's skip the ones you're already ahead of.
+  // The app hands this list to the phone's notification scheduler (Android app), so reminders come even when Fuel is closed.
+  waterPlan(S, day, now) {
+    now = now || new Date(); day = day || now;
+    if (S.waterRemind === false || !(S.waterGoal > 0)) return [];
+    const D = this.waterDay(S), every = S.waterEvery || 2, isToday = day.toDateString() === now.toDateString(), out = [];
+    const imp = S.units === 'imperial', glass = imp ? 236.6 : 250, fmt = (ml) => imp ? Math.round(ml / 29.5735) + ' oz' : ml >= 1000 ? Math.round(ml / 10) / 100 + ' L' : Math.round(ml) + ' ml';
+    const hours = []; for (let h = D.wake + every; h < D.end - 0.25; h += every) hours.push(h); hours.push(D.end);
+    hours.forEach((h, i) => {
+      const at = new Date(day); at.setHours(Math.floor(h), Math.round((h % 1) * 60), 0, 0);
+      if (isToday && at <= now) return;
+      const aim = this.waterAim(S, at), had = isToday ? S.water : 0, gap = aim - had;
+      if (isToday && gap < glass * 0.6) return; // already on pace for that time: no reminder
+      const glasses = Math.max(1, Math.round(gap / glass)), last = i === hours.length - 1;
+      const body = isToday
+        ? 'Aim for ' + fmt(aim) + ' by ' + this.clockTxt(h) + '. You\'re at ' + fmt(had) + ', about ' + glasses + (glasses === 1 ? ' glass' : ' glasses') + ' to go.'
+        : 'By ' + this.clockTxt(h) + ' you\'d ideally be at ' + fmt(aim) + ' of ' + fmt(S.waterGoal) + '. Tap to log.';
+      const off = Math.round((new Date(day).setHours(12, 0, 0, 0) - new Date(now).setHours(12, 0, 0, 0)) / 864e5);
+      out.push({ id: 9100 + Math.max(0, Math.min(4, off)) * 20 + i, at, title: last ? 'Last water of the day' : 'Time for water', body, aim });
+    });
+    return out;
+  }
+  waterNow(S, imp, now) {
+    now = now || new Date();
+    const D = this.waterDay(S), h = now.getHours() + now.getMinutes() / 60, aim = this.waterAim(S, now), glass = imp ? 236.6 : 250;
+    const fmt = (ml) => imp ? Math.round(ml / 29.5735) + ' oz' : ml >= 1000 ? Math.round(ml / 10) / 100 + ' L' : Math.round(ml) + ' ml';
+    const gap = aim - S.water, glasses = Math.max(1, Math.round(gap / glass)), next = this.waterPlan(S, now, now)[0];
+    let line, tone = 'ok';
+    if (S.water >= S.waterGoal) line = 'Goal done for today.';
+    else if (h < D.wake) line = 'Your water day starts at ' + this.clockTxt(D.wake) + '.';
+    else if (gap >= glass * 0.6) { tone = 'behind'; line = 'By now you\'d ideally be at ' + fmt(aim) + '. Have ' + glasses + (glasses === 1 ? ' glass' : ' glasses') + ' (' + fmt(glasses * glass) + ') now to catch up.'; }
+    else line = 'On pace: about ' + fmt(aim) + ' by now.' + (next ? '' : '');
+    return { line, tone, aim, aimPct: Math.min(100, Math.round(aim / S.waterGoal * 100)), nextTxt: S.waterRemind === false ? 'Water reminders are off' : next ? 'Next reminder ' + this.clockTxt(next.at.getHours() + next.at.getMinutes() / 60) : 'No more reminders today' };
+  }
+  // ---- what to eat to hit today's goals ----
+  // "2 × 100 g" → "200 g", "0.75 × 1 scoop (30 g)" → "¾ scoop (23 g)"
+  amtFmt(serving, s) {
+    const fr = (x) => { const w = Math.floor(x + 1e-9), r = Math.round((x - w) * 4); return (w || !r ? String(w || '') : '') + ['', '¼', '½', '¾'][r] || String(x); };
+    let m = serving.match(/^([\d.]+)\s*(g|ml|oz)$/); if (m) return Math.round(+m[1] * s) + ' ' + m[2];
+    if (s === 1) return serving;
+    m = serving.match(/^1\s+(.+?)(?:\s*\(([\d.]+)\s*(g|ml)\))?$/);
+    if (m) return fr(s) + ' ' + m[1] + (m[2] ? ' (' + Math.round(+m[2] * s) + ' ' + m[3] + ')' : '');
+    return fr(s) + ' × ' + serving;
+  }
+  gapVals(S, plan, eat, budget, carbT, rx, vd) {
+    const none = { show: false, head: '', sub: '', dishes: [], quick: [], hasDishes: false, hasQuick: false, quickHead: '', dayPlan: [], hasPlan: false, planSum: '', exNote: '', hasExNote: false };
+    if (vd || !plan || !(plan.cal > 0)) return none;
+    const now = new Date(), hr = now.getHours() + now.getMinutes() / 60, f = (n) => Math.round(n).toLocaleString('en-US');
+    const kLeft = Math.round(budget - eat.kcal), pLeft = Math.round(plan.p - eat.p);
+    const slot = hr < 10.5 ? 'breakfast' : hr < 14.5 ? 'main' : hr < 17 ? 'snack' : hr < 21 ? 'main' : 'snack';
+    const meal = hr < 10.5 ? 'breakfast' : hr < 14.5 ? 'lunch' : hr < 17 ? 'snacks' : hr < 21 ? 'dinner' : 'snacks';
+    const mealWord = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snacks: 'a snack' }[meal];
+    // quick protein: your usual high-protein foods first, then staples; amounts that fit what's left
+    const stats = this.usualStats(S), staples = ['g11', 'g6', 'g5', 'g3', 'g12'];
+    const pool = Object.values(stats).map((o) => { const a = this.usualOf(o); return a ? { food: a.food, s: a.s, mine: true, n: o.n } : null; }).filter(Boolean)
+      .concat(staples.map((id) => { const x = this.foods.find((y) => y.id === id); return x ? { food: this.concrete(x, 0), s: 1, mine: false, n: 0 } : null; }).filter(Boolean))
+      .filter((x) => x.food.kcal > 0 && x.food.p / x.food.kcal >= 0.12);
+    const seen = new Set(), quickPick = (pNeed, kRoom) => {
+      const out = []; let p = 0, k = 0;
+      pool.sort((a, b) => (b.mine - a.mine) || (b.food.p / b.food.kcal - a.food.p / a.food.kcal));
+      for (const x of pool) {
+        if (out.length >= 3 || p >= pNeed - 4) break;
+        if (seen.has(x.food.name)) continue;
+        const kc = x.food.kcal * x.s, pr = x.food.p * x.s;
+        if (k + kc > kRoom + 20) continue;
+        seen.add(x.food.name); out.push(x); p += pr; k += kc;
+      }
+      return out.map((x) => ({ name: x.food.name, amt: this.amtFmt(x.food.serving, x.s), txt: '+' + f(x.food.p * x.s) + ' g protein · ' + f(x.food.kcal * x.s) + ' cal' + (x.mine ? ' · your usual' : ''),
+        add: () => this.logFood(x.food, x.s, meal), aria: 'Add ' + x.food.name + ' to ' + meal }));
+    };
+    let head, sub = '', dishes = [], quick = [], quickHead = '', dayPlan = [], planSum = '';
+    const exAdd = S.trainMode === 'avg' ? 0 : this.exToday(S);
+    const exNote = exAdd > 0 ? 'Includes ' + f(exAdd) + ' cal you burned exercising today, so there\'s more room to eat.' : '';
+    if (kLeft < -50) {
+      head = 'You\'re ' + f(-kLeft) + ' cal over today.';
+      if (pLeft > 10) { quick = quickPick(pLeft, 160); sub = 'Still ' + f(pLeft) + ' g short on protein. If you\'re hungry, these add protein for very few calories:'; }
+      else sub = S.weekTrack !== false ? 'Your goal for the rest of the week adjusts to keep you on track.' : 'Tomorrow is a fresh start.';
+    } else if (pLeft <= 5 && kLeft < 150) {
+      head = 'You\'ve hit your goals today.'; sub = f(Math.max(0, kLeft)) + ' cal left, protein done.';
+    } else {
+      head = eat.kcal ? 'You have ' + f(kLeft) + ' cal' + (pLeft > 5 ? ' and ' + f(pLeft) + ' g protein' : '') + ' left today.' : 'Today: ' + f(kLeft) + ' cal and ' + f(plan.p) + ' g protein to go.';
+      // finish your day with what you usually eat: the meals still ahead, your usual foods for each,
+      // amounts scaled (½× to 2×) so the day ends as close to your calorie goal as possible
+      const order = [['breakfast', 10.5, 0.25], ['lunch', 14.5, 0.32], ['snacks', 17.5, 0.13], ['dinner', 21, 0.30]];
+      let ahead = order.filter(([m, cut]) => hr < cut && !((S.log || {})[m] || []).length);
+      if (!ahead.length && kLeft > 150) ahead = [['snacks', 24, 0.13]];
+      const shareSum = ahead.reduce((a, x) => a + x[2], 0);
+      let pk = 0, pp = 0; const usedR = new Set();
+      const diet0 = S.dietPref || 'all', okD = (r) => diet0 === 'all' || (diet0 === 'lowcarb' ? r.cats.includes('lowcarb') : (r.diets || []).includes(diet0));
+      const needP = Math.min(0.6, Math.max(0, pLeft * 4 / Math.max(kLeft, 1)));
+      const filler = (m, room) => { // a recipe for whatever your usual foods don't cover
+        const sl = m === 'breakfast' ? 'breakfast' : m === 'snacks' ? 'snack' : 'main';
+        const best = this.ideas.filter((r) => (r.slots || []).includes(sl) && okD(r) && r.kcal > 0 && r.photo && !usedR.has(r.id))
+          .map((r) => { const k = this.portionFor(r, room), ps = r.p * 4 / r.kcal; return { r, k, sc: -Math.abs(Math.log(room / (r.kcal * k))) * 2 - Math.max(0, needP - ps) * 8 + ps * 2 }; })
+          .sort((a, b) => b.sc - a.sc)[0];
+        if (!best) return null; usedR.add(best.r.id);
+        const R = best.r; return { food: { id: 'idea-' + R.id, name: R.title, serving: '1 serving', kcal: R.kcal, p: R.p, c: R.c, f: R.f, region: 'RECIPE', code: '—' }, s: best.k, name: R.title, amt: this.portionText(best.k) + (best.k <= 1 ? ' serving' : ' servings') + ' (recipe)' };
+      };
+      ahead.forEach(([m, , share]) => {
+        const Bm = kLeft * share / shareSum;
+        const items = Object.entries(stats).filter(([, o]) => (o.meals || {})[m] >= 1 && this.usualOf(o))
+          .sort((a, b) => (b[1].meals[m] - a[1].meals[m]) || (b[1].n - a[1].n)).slice(0, 3);
+        if (!items.length) { if (!Object.keys(stats).length) return; const fr = filler(m, Bm); if (!fr) return; items.push(['__filler', fr]); }
+        const real = items.filter(([id]) => id !== '__filler');
+        const sumK = real.reduce((a, [, o]) => { const u = this.usualOf(o); return a + u.food.kcal * u.s; }, 0);
+        const k = Math.max(0.5, Math.min(2, Bm / Math.max(sumK, 1)));
+        const rows = items.map(([id, o]) => {
+          if (id === '__filler') return o;
+          const u = this.usualOf(o), base = this.findFood(id);
+          if (u.g && base) { const g2 = Math.max(5, Math.round(u.g * k / 5) * 5), wf = this.weighed(base, g2); return { food: wf, s: 1, name: o.name, amt: S.units === 'imperial' ? Math.round(g2 / 28.35 * 10) / 10 + ' oz' : g2 + ' g' }; }
+          const s2 = Math.max(0.25, Math.round(u.s * k * 4) / 4);
+          return { food: u.food, s: s2, name: o.name, amt: this.amtFmt(u.food.serving, s2) };
+        });
+        let mk = rows.reduce((a, r) => a + r.food.kcal * r.s, 0), mp = rows.reduce((a, r) => a + r.food.p * r.s, 0);
+        if (real.length && mk < Bm * 0.8 && Bm - mk >= 120) { const fr = filler(m, Bm - mk); if (fr) { rows.push(fr); mk += fr.food.kcal * fr.s; mp += fr.food.p * fr.s; } }
+        pk += mk; pp += mp;
+        dayPlan.push({ meal: m, title: { breakfast: 'Breakfast', lunch: 'Lunch', snacks: 'Snack', dinner: 'Dinner' }[m], tot: f(mk) + ' cal · ' + f(mp) + ' g protein',
+          items: rows.map((r) => ({ name: r.name, amt: r.amt })),
+          add: () => { rows.forEach((r) => this.logFood(r.food, r.s, m)); this.flash('Added your usual ' + m + ' (' + f(mk) + ' cal)'); }, aria: 'Add this ' + m });
+      });
+      if (dayPlan.length) planSum = 'With these you\'d finish at ' + f(eat.kcal + pk) + ' of ' + f(budget) + ' cal and ' + f(eat.p + pp) + ' of ' + f(plan.p) + ' g protein.';
+      const B = Math.min(kLeft, Math.max(200, plan.cal * (slot === 'snack' ? 0.15 : slot === 'breakfast' ? 0.28 : 0.38)));
+      const need = Math.min(0.6, Math.max(0, pLeft * 4 / Math.max(kLeft, 1))), diet = S.dietPref || 'all', day = now.toDateString();
+      const hash = (t) => { let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 1000003; return h / 1000003; };
+      const okDiet = (r) => diet === 'all' || (diet === 'lowcarb' ? r.cats.includes('lowcarb') : (r.diets || []).includes(diet));
+      const sl = kLeft < 350 ? 'snack' : slot;
+      const ranked = this.ideas.filter((r) => (r.slots || []).includes(sl) && okDiet(r) && r.kcal > 0).map((r) => {
+        const k = this.portionFor(r, B), kc = r.kcal * k, ps = r.p * 4 / r.kcal;
+        const score = -Math.abs(Math.log(B / kc)) * 2 - Math.max(0, need - ps) * 8 + ps * 2 - (kc > kLeft * 1.05 ? 5 : 0) + hash(r.id + day) * 0.6;
+        return { r, k, score }; }).sort((a, b) => b.score - a.score)
+        .reduce((acc, x) => (acc[x.r.photo ? 0 : 1].push(x), acc), [[], []]).flat().slice(0, 3);
+      if (dayPlan.length) ranked.splice(2);
+      dishes = ranked.map(({ r, k }) => ({ ...rx(r, k), fit: '+' + f(r.p * k) + ' g protein · ' + f(r.kcal * k) + ' cal · ' + this.portionText(k) + (k <= 1 ? ' serving' : ' servings') }));
+      sub = dayPlan.length ? 'Your usual foods, sized to finish your day on target:' : 'Dishes that fit for ' + mealWord + ':';
+      quickHead = dayPlan.length ? 'Or try something new for ' + mealWord + ':' : '';
+      if (pLeft >= 20 && !dayPlan.length) { quick = quickPick(Math.min(pLeft, 60), Math.max(150, kLeft * 0.45)); quickHead = 'Or close the protein gap fast:'; }
+    }
+    const pick = !!dayPlan.length;
+    return { show: true, head, sub, dishes, quick, hasDishes: dishes.length > 0, hasQuick: quick.length > 0, quickHead: pick ? '' : quickHead || '', hasQuickHead: !pick && !!quickHead,
+      dayPlan, hasPlan: pick, planSum, newHead: pick ? quickHead : '', hasNewHead: pick && dishes.length > 0, exNote, hasExNote: !!exNote };
   }
   waterVals(S, imp) {
     const oz = 29.5735;
@@ -3595,6 +3814,10 @@ class Component extends DCLogic {
       openWeight: () => this.setState({ view: 'weight', wPrev: S.view === 'weight' ? S.wPrev : S.view, fab: false, wIn: '', wAgo: 0 }),
       openExercise: () => this.setState({ exMenu: true, fab: false }),
       exMenuOpen: S.exMenu, closeExMenu: () => this.setState({ exMenu: false }), quickEx: () => this.setState({ exMenu: false, sheet: 'exercise', form: {} }),
+      gap: this.gapVals(S, plan, eat, budget, Math.max(0, Math.round(plan.c - (vd ? 0 : wk.today) / 4)), rx, vd),
+      wn: (() => { const W = this.waterNow(S, imp), g = imp ? 236.6 : 250;
+        return { ...W, show: !vd, color: W.tone === 'behind' ? '#FFA866' : '#9AA3AE', glassAria: 'Add a glass of water (' + (imp ? '8 oz' : '250 ml') + ')',
+          addGlass: () => { this.setState({ water: S.water + g }); this.flash('Logged ' + (imp ? '8 oz' : '250 ml') + ' of water'); } }; })(),
       ...this.waterVals(S, imp), ...this.weightLogVals(S, imp, wUnit), ...this.exerciseVals(S, wUnit), ...this.peakVals(S), ...this.mealVals(S),
 
       closeLog: () => this.setState({ view: 'tabs', mealMenu: false }),

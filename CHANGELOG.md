@@ -4,6 +4,24 @@ Every release that goes live gets a version number here, a matching restore bran
 restorable: see *Rolling back* in the README. The preview (`/preview/`, *Fuel Preview*) always runs
 the next version before it goes live.
 
+## v1.13.0 — 2026-12-24
+- **What to eat today** (Plan › card at the top, its own page): what you have left ("2,200 cal and 155 g
+  protein left today"), the rest of your day built from your usual foods with amounts sized to land near
+  your goal ("With these you'd finish at 2,348 of 2,310 cal"), dish ideas that fit the next meal, and quick
+  protein foods you can add with +. Calories burned exercising today are added in. Over your calories:
+  only very light protein ideas. Goals hit: says so.
+- **Water reminders** (More › Water reminders): notifications through your day (every 1.5, 2 or 3 h between
+  wake and bed) when you're behind where you'd realistically be by then ("By now you'd ideally be at
+  56 oz. Have 2 glasses now"). Skipped when you're on pace. Works with the app closed in the new Android
+  app; in the browser while Fuel is open. Today is unchanged.
+- **Workout fuel plan** (Plan › Workout fuel): pick when you train and for how long; get a timeline with
+  grams for your weight: pre-workout meal, top-up snack, during, and refuel, with recipe picks. Early
+  sessions move the meal to the night before; long sessions add day-before carb loading. Optional
+  pre-workout boost notes (caffeine, creatine, beta-alanine, citrulline, beetroot).
+- **124 more recipes** (528 in all): 8 from the Sculpt by Science guide and 116 from RFL Recipe Ideas, My
+  Nutrition High Protein High Energy, Plant Performance, the High Protein 7-Day Meal Plan Workbook, Fairview
+  High-Calorie High-Protein recipes and the Myprotein Home HIIT guide; 55 with photos.
+
 ## v1.12.0 — 2026-12-04
 - **Your usual foods** in Log Food: "Your usual breakfast" (or lunch, dinner, snacks) lists the foods you've
   logged at least twice at that meal, most frequent first with a boost for recent days, up to 6. Each shows

@@ -23,7 +23,10 @@ const SHOTS = process.env.SHOTS || 'test-shots'; require('fs').mkdirSync(SHOTS, 
   expect(!onToday.includes('left today.') && !/ideally be at/.test(onToday) && !onToday.includes('GLASSBTN'), 'Today has no suggestions card and no water pace card');
   await page.evaluate(() => DC.comp.setState({ tab: 'plan' })); await page.waitForTimeout(200);
   const onPlan = await page.evaluate(() => document.body.innerText);
-  expect(onPlan.indexOf('left today.') > -1 && onPlan.indexOf('left today.') < onPlan.indexOf('Picked for you'), 'suggestions sit at the top of Plan');
+  expect(/What to eat today/.test(onPlan) && onPlan.indexOf('What to eat today') < onPlan.indexOf('Picked for you') && !/Dishes that fit/.test(onPlan), 'Plan has a What to eat today card at the top (suggestions not inline)');
+  await page.getByRole('button', { name: /What to eat today/ }).click(); await page.waitForTimeout(200);
+  const onEat = await page.evaluate(() => DC.comp.state.view + '|' + document.body.innerText);
+  expect(onEat.startsWith('eat|') && /left today\./.test(onEat) && /Dishes that fit/.test(onEat), 'the card opens its own page with the suggestions');
   await page.evaluate(() => Promise.all([...document.querySelectorAll('img[src*="photos/"]')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
   await page.screenshot({ path: SHOTS + '/gaps-lunch.png' });
   // + on a quick food logs it to lunch
@@ -33,7 +36,10 @@ const SHOTS = process.env.SHOTS || 'test-shots'; require('fs').mkdirSync(SHOTS, 
   // tapping a dish opens its recipe page
   await page.evaluate(() => DC.comp.renderVals().gap.dishes[0].open()); await page.waitForTimeout(150);
   expect(await page.evaluate(() => DC.comp.state.view) === 'recipe', 'tapping a dish opens the recipe');
-  await page.evaluate(() => DC.comp.setState({ view: 'tabs' }));
+  await page.getByRole('button', { name: 'Back' }).first().click(); await page.waitForTimeout(150);
+  expect(await page.evaluate(() => DC.comp.state.view) === 'eat', 'back from the recipe returns to What to eat');
+  await page.getByRole('button', { name: 'Back' }).first().click(); await page.waitForTimeout(150);
+  expect(await page.evaluate(() => DC.comp.state.view + DC.comp.state.tab) === 'tabsplan', 'back from What to eat returns to Plan');
   // goals hit
   await page.evaluate(() => { const C = DC.comp, P = C.computePlan(); C.setState({ log: { breakfast: [{ food: { name: 'Day', serving: '1', kcal: P.cal - 60, p: P.p + 2, c: 100, f: 40 }, servings: 1 }], lunch: [], dinner: [], snacks: [] } }); });
   g = await page.evaluate(() => DC.comp.renderVals().gap);
@@ -51,8 +57,8 @@ const SHOTS = process.env.SHOTS || 'test-shots'; require('fs').mkdirSync(SHOTS, 
   const fin = +d.g.planSum.match(/finish at ([\d,]+) of ([\d,]+)/)[1].replace(',', ''), goal = +d.g.planSum.match(/of ([\d,]+) cal/)[1].replace(',', '');
   expect(d.g.hasPlan && d.g.dayPlan.map((x) => x.title).join() === 'Lunch,Snack,Dinner' && Math.abs(fin - goal) / goal < 0.08, 'plan from your usual foods for lunch, snack, dinner lands within 8% of the goal (' + fin + ' of ' + goal + ')');
   expect(d.g.dayPlan[0].items.some((i) => /Chicken breast/.test(i.name)) && d.g.dishes.length === 2, 'lunch uses your usual chicken; 2 new dish ideas below');
-  await page.evaluate(() => DC.comp.setState({ view: 'tabs', tab: 'plan' })); await page.waitForTimeout(200);
-  await page.screenshot({ path: SHOTS + '/gaps-plan.png' });
+  await page.evaluate(() => DC.comp.setState({ view: 'eat', tab: 'plan' })); await page.waitForTimeout(200);
+  await page.screenshot({ path: SHOTS + '/gaps-plan.png' }); await page.evaluate(() => DC.comp.setState({ view: 'tabs' }));
   // log a 400 cal workout: more room, the plan grows
   await page.evaluate(() => DC.comp.setState({ exercise: 400, exLog: [{ id: 'x1', name: 'Run', kcal: 400, min: 40, at: new Date() }] })); await page.waitForTimeout(150);
   const d2 = await page.evaluate(() => DC.comp.renderVals().gap);

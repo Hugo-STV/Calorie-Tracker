@@ -85,3 +85,4 @@ Every row is checked: stated calories must agree with protein, carbs and fat (al
 - Packaged products: [Open Food Facts](https://openfoodfacts.org), Open Database License; product images CC BY-SA.
 - Recipe photos: freely licensed photos from [Wikimedia Commons](https://commons.wikimedia.org), cropped to 4:3. Each recipe page credits its photographer and licence; the full list (file, author, licence, link) is in `photos/credits.json`.
 - 108 recipes are adapted from Promealplan sample menus: the ingredients and amounts are kept, nutrition is recalculated from the food tables above, and the directions are written for Fuel (`recipes/mealplan-src.json`, built into the app by `tools/mkrecipes.py`).
+- 294 more recipes are adapted the same way from 15 free cookbooks and guides (sports-nutrition cookbooks, gym meal-prep e-books, MyFitnessPal, Sculpt by Science); each recipe shows its source (`recipes/cookbooks-src.json`). The books' own photos are not used.

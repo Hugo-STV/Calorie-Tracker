@@ -349,37 +349,13 @@ input,textarea,button{font-size:16px}
   <sc-if value="{{tPlan}}" hint-placeholder-val="{{ false }}">
    <sc-if value="{{planHome}}" hint-placeholder-val="{{ true }}">
     <h1 class="h1" style="font-size: 32px; margin-bottom: 18px">Plan</h1>
-      <sc-if value="{{gap.show}}" hint-placeholder-val="{{ false }}">
-        <div class="card" style="margin-bottom: 22px">
-          <div style="font-weight: 700; font-size: 16px">{{gap.head}}</div>
-          <sc-if value="{{gap.hasExNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; margin-top: 3px; color: #C8F25C">{{gap.exNote}}</div></sc-if>
-          <div class="muted" style="font-size: 13px; margin-top: 3px; line-height: 1.4">{{gap.sub}}</div>
-          <sc-for list="{{gap.dayPlan}}" as="dp" hint-placeholder-count="0">
-            <div style="margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #14171B; border: 1px solid #2A2F37">
-              <div style="display: flex; align-items: center; gap: 10px">
-                <span style="flex: 1; min-width: 0"><span style="font-weight: 700">{{dp.title}}</span> <span class="muted" style="font-size: 13px">· {{dp.tot}}</span></span>
-                <button type="button" onClick="{{dp.add}}" aria-label="{{dp.aria}}" style="min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1.5px solid #C8F25C; background: none; color: #C8F25C; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Add</button>
-              </div>
-              <sc-for list="{{dp.items}}" as="it" hint-placeholder-count="2"><div style="font-size: 13px; margin-top: 4px; display: flex; flex-wrap: wrap; column-gap: 6px"><span>{{it.name}}</span><span style="color: #C8F25C">{{it.amt}}</span></div></sc-for>
-            </div>
-          </sc-for>
-          <sc-if value="{{gap.hasPlan}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; margin-top: 8px; font-weight: 600">{{gap.planSum}}</div></sc-if>
-          <sc-if value="{{gap.hasNewHead}}" hint-placeholder-val="{{ false }}"><div class="muted" style="font-size: 13px; margin-top: 14px">{{gap.newHead}}</div></sc-if>
-          <sc-for list="{{gap.dishes}}" as="r" hint-placeholder-count="0">
-            <button type="button" onClick="{{r.open}}" style="display: flex; gap: 12px; align-items: center; width: 100%; margin-top: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">
-              <span style="position: relative; width: 56px; height: 56px; border-radius: 12px; background: {{r.bg}}; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center"><sc-if value="{{r.noPhoto}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></sc-if><sc-if value="{{r.hasPhoto}}" hint-placeholder-val="{{ true }}"><img src="{{r.photo}}" alt="" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></span>
-              <span style="min-width: 0"><span style="display: block; font-size: 15px; font-weight: 600">{{r.title}}</span><span style="font-size: 13px; color: #C8F25C">{{r.fit}}</span></span>
-            </button>
-          </sc-for>
-          <sc-if value="{{gap.hasQuickHead}}" hint-placeholder-val="{{ false }}"><div class="muted" style="font-size: 13px; margin-top: 14px">{{gap.quickHead}}</div></sc-if>
-          <sc-for list="{{gap.quick}}" as="q" hint-placeholder-count="0">
-            <div style="display: flex; gap: 10px; align-items: center; margin-top: 8px">
-              <span style="flex: 1; min-width: 0"><span style="display: flex; flex-wrap: wrap; column-gap: 6px; font-size: 14px; font-weight: 600"><span>{{q.name}}</span><span class="muted" style="font-weight: 400">{{q.amt}}</span></span><span style="font-size: 13px; color: #FFA866">{{q.txt}}</span></span>
-              <button type="button" class="plus" style="width: 44px; height: 44px" aria-label="{{q.aria}}" onClick="{{q.add}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-            </div>
-          </sc-for>
-        </div>
-      </sc-if>
+    <sc-if value="{{gap.show}}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="card" onClick="{{openEat}}" style="display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 22px; padding: 14px 16px; border: 1.5px solid #C8F25C; color: inherit; font: inherit; text-align: left; cursor: pointer">
+        <span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #23301A; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8F25C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6M3 3v6a4 4 0 0 0 4 4M17 21V3c-2 1.5-3 4-3 7s1 4 3 4"></path></svg></span>
+        <span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 700">What to eat today</span><span class="muted" style="font-size: 13px">{{gap.head}}</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7480" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="m9 6 6 6-6 6"></path></svg>
+      </button>
+    </sc-if>
     <div class="row" style="margin-bottom: 2px"><h2 class="h2" style="font-size: 20px">Picked for you</h2><button type="button" onClick="{{viewAllIdeas}}" style="min-height: 44px; border: 0; background: none; color: #C8F25C; font: inherit; font-weight: 600; cursor: pointer">All {{recipeCount}} recipes</button></div>
     <p class="muted" style="font-size: 13px; line-height: 1.45; margin: 0 0 12px">{{pickNote}}</p>
     <div role="group" aria-label="Meal" style="display: flex; gap: 8px; margin-bottom: 8px">
@@ -1512,6 +1488,44 @@ input,textarea,button{font-size:16px}
   </div>
 </sc-if>
 
+<sc-if value="{{vEat}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; overflow-y: auto; padding: 14px 0 28px">
+  <div class="row" style="padding: 0 12px 0 8px"><div style="display: flex; align-items: center; gap: 6px"><button type="button" class="iconbtn" style="width: 44px; height: 44px; background: none" aria-label="Back" onClick="{{eatBack}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><h1 class="h1" style="font-size: 22px">What to eat today</h1></div></div>
+  <div style="padding: 0 16px">
+      <sc-if value="{{gap.show}}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="margin-top: 12px">
+          <div style="font-weight: 700; font-size: 16px">{{gap.head}}</div>
+          <sc-if value="{{gap.hasExNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; margin-top: 3px; color: #C8F25C">{{gap.exNote}}</div></sc-if>
+          <div class="muted" style="font-size: 13px; margin-top: 3px; line-height: 1.4">{{gap.sub}}</div>
+          <sc-for list="{{gap.dayPlan}}" as="dp" hint-placeholder-count="0">
+            <div style="margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #14171B; border: 1px solid #2A2F37">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span style="flex: 1; min-width: 0"><span style="font-weight: 700">{{dp.title}}</span> <span class="muted" style="font-size: 13px">· {{dp.tot}}</span></span>
+                <button type="button" onClick="{{dp.add}}" aria-label="{{dp.aria}}" style="min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1.5px solid #C8F25C; background: none; color: #C8F25C; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Add</button>
+              </div>
+              <sc-for list="{{dp.items}}" as="it" hint-placeholder-count="2"><div style="font-size: 13px; margin-top: 4px; display: flex; flex-wrap: wrap; column-gap: 6px"><span>{{it.name}}</span><span style="color: #C8F25C">{{it.amt}}</span></div></sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{gap.hasPlan}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; margin-top: 8px; font-weight: 600">{{gap.planSum}}</div></sc-if>
+          <sc-if value="{{gap.hasNewHead}}" hint-placeholder-val="{{ false }}"><div class="muted" style="font-size: 13px; margin-top: 14px">{{gap.newHead}}</div></sc-if>
+          <sc-for list="{{gap.dishes}}" as="r" hint-placeholder-count="0">
+            <button type="button" onClick="{{r.open}}" style="display: flex; gap: 12px; align-items: center; width: 100%; margin-top: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">
+              <span style="position: relative; width: 56px; height: 56px; border-radius: 12px; background: {{r.bg}}; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center"><sc-if value="{{r.noPhoto}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></sc-if><sc-if value="{{r.hasPhoto}}" hint-placeholder-val="{{ true }}"><img src="{{r.photo}}" alt="" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></span>
+              <span style="min-width: 0"><span style="display: block; font-size: 15px; font-weight: 600">{{r.title}}</span><span style="font-size: 13px; color: #C8F25C">{{r.fit}}</span></span>
+            </button>
+          </sc-for>
+          <sc-if value="{{gap.hasQuickHead}}" hint-placeholder-val="{{ false }}"><div class="muted" style="font-size: 13px; margin-top: 14px">{{gap.quickHead}}</div></sc-if>
+          <sc-for list="{{gap.quick}}" as="q" hint-placeholder-count="0">
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 8px">
+              <span style="flex: 1; min-width: 0"><span style="display: flex; flex-wrap: wrap; column-gap: 6px; font-size: 14px; font-weight: 600"><span>{{q.name}}</span><span class="muted" style="font-weight: 400">{{q.amt}}</span></span><span style="font-size: 13px; color: #FFA866">{{q.txt}}</span></span>
+              <button type="button" class="plus" style="width: 44px; height: 44px" aria-label="{{q.aria}}" onClick="{{q.add}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+  </div>
+</div>
+</sc-if>
 <sc-if value="{{vFuelPlan}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; overflow-y: auto; padding: 14px 0 28px">
   <div class="row" style="padding: 0 12px 0 8px"><div style="display: flex; align-items: center; gap: 6px"><button type="button" class="iconbtn" style="width: 44px; height: 44px; background: none" aria-label="Back" onClick="{{fp.back}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><h1 class="h1" style="font-size: 22px">Workout fuel plan</h1></div><span class="muted" style="font-size: 13px">{{fp.kgTxt}}</span></div>
@@ -3893,6 +3907,7 @@ class Component extends DCLogic {
       exMenuOpen: S.exMenu, closeExMenu: () => this.setState({ exMenu: false }), quickEx: () => this.setState({ exMenu: false, sheet: 'exercise', form: {} }),
       fp: this.fuelPlanVals(S, plan, rx), vFuelPlan: S.view === 'fuelplan',
       gap: this.gapVals(S, plan, eat, budget, Math.max(0, Math.round(plan.c - (vd ? 0 : wk.today) / 4)), rx, vd),
+      vEat: S.view === 'eat', openEat: () => this.setState({ view: 'eat', eatPrev: S.view === 'eat' ? S.eatPrev : S.view }), eatBack: () => this.setState({ view: S.eatPrev || 'tabs' }),
       wn: (() => { const W = this.waterNow(S, imp), g = imp ? 236.6 : 250;
         return { ...W, show: !vd, color: W.tone === 'behind' ? '#FFA866' : '#9AA3AE', glassAria: 'Add a glass of water (' + (imp ? '8 oz' : '250 ml') + ')',
           addGlass: () => { this.setState({ water: S.water + g }); this.flash('Logged ' + (imp ? '8 oz' : '250 ml') + ' of water'); } }; })(),

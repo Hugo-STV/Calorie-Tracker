@@ -1878,5 +1878,37 @@
   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
   "artist": "Ryan Snyder",
   "by": "Ryan Snyder"
+ },
+ "s0": {
+  "file": "File:Oatmeal, blueberries and almond milk.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Oatmeal,_blueberries_and_almond_milk.jpg",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "artist": "Ann Larie Valentine",
+  "by": "Ann Larie Valentine"
+ },
+ "s3": {
+  "file": "File:Steak and eggs at Woods of Windsor restaurant.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Steak_and_eggs_at_Woods_of_Windsor_restaurant.jpg",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "artist": "Katherine Lim",
+  "by": "Katherine Lim"
+ },
+ "s4": {
+  "file": "File:Salmon burger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Salmon_burger.jpg",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "artist": "Kyle Lam",
+  "by": "Kyle Lam"
+ },
+ "s5": {
+  "file": "File:Peanut butter jelly sandwich on an English muffin.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanut_butter_jelly_sandwich_on_an_English_muffin.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "artist": "Oganguly",
+  "by": "Oganguly"
  }
 }
